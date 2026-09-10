@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Read & Track</title>
+<style>
+:root { --teacher:#fff3a6; --student:#d9ecff; --ink:#1f2937; --muted:#667085; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f5f7fa; color:var(--ink); }
+header { background:white; padding:18px 20px 12px; border-bottom:1px solid #ddd; position:sticky; top:0; z-index:5; }
+h1 { margin:0; font-size:24px; } .sub { color:var(--muted); font-size:14px; margin-top:3px; }
+main { max-width:950px; margin:auto; padding:18px; }
+.panel { background:white; border:1px solid #ddd; border-radius:14px; padding:16px; margin-bottom:16px; }
+textarea { width:100%; min-height:145px; border:1px solid #bbb; border-radius:10px; padding:14px; font-size:18px; line-height:1.55; resize:vertical; }
+button, select { font:inherit; }
+button { border:1px solid #aaa; background:white; border-radius:9px; padding:9px 13px; cursor:pointer; }
+button.primary { background:#222; color:white; border-color:#222; }
+button.active { outline:3px solid #c7d9ff; }
+.controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+.reading { font-size:28px; line-height:1.8; padding:18px; border:1px solid #ddd; border-radius:12px; background:#fff; min-height:150px; }
+.word { display:inline-block; padding:0 3px; margin:1px; border-radius:5px; cursor:pointer; user-select:none; }
+.word.teacher { background:var(--teacher); }
+.word.student { outline:3px solid #222; background:var(--student); }
+.word.teacher.student { background:var(--teacher); outline:3px solid #222; }
+.status { color:var(--muted); margin:8px 0 0; font-size:14px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.badge { padding:5px 9px; border-radius:999px; background:#eef1f5; font-size:13px; }
+.hidden { display:none; }
+.help { font-size:14px; color:#475467; line-height:1.5; }
+@media (max-width:600px) {
+  main { padding:10px; } .reading { font-size:25px; line-height:1.9; }
+  textarea { min-height:120px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Read & Track</h1>
+  <div class="sub">Teacher-controlled word highlighting + student touch-to-track</div>
+</header>
+
+<main>
+<section class="panel">
+  <div class="row"><strong>1. Add a paragraph</strong><span class="badge" id="wordCount">0 words</span></div>
+  <textarea id="input" placeholder="Paste or type a short paragraph here...">The little dog was running in the yard. He was looking for his ball.</textarea>
+  <div class="controls">
+    <button class="primary" id="loadBtn">Load Paragraph</button>
+    <button id="clearTextBtn">Clear</button>
+    <label>Text size:
+      <select id="size">
+        <option value="22">22</option><option value="26">26</option>
+        <option value="30" selected>30</option><option value="34">34</option>
+        <option value="40">40</option><option value="48">48</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <strong>2. Reading mode</strong>
+    <span class="badge" id="modeLabel">Teacher Mode</span>
+  </div>
+  <div class="controls">
+    <button class="active" id="teacherMode">Teacher Mode</button>
+    <button id="studentMode">Student Mode</button>
+    <button id="clearHighlights">Clear Teacher Highlights</button>
+    <button id="clearTracking">Clear Student Tracking</button>
+  </div>
+  <p class="help" id="instructions">
+    Teacher Mode: tap individual words to highlight the words you want the student to focus on.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <strong>3. Read</strong>
+    <span class="badge" id="trackingStatus">No word selected</span>
+  </div>
+  <div id="reading" class="reading" aria-label="Reading passage"></div>
+  <p class="status">Teacher highlights stay in place. Student tracking is separate, so you can use both at the same time.</p>
+</section>
+
+<section class="panel">
+  <div class="row"><strong>Suggested routine</strong></div>
+  <p class="help">
+    <b>Cold Read:</b> Student reads without teacher highlights.
+    <br><b>Add Supports:</b> Switch to Teacher Mode and tap the small or difficult words.
+    <br><b>Read Again:</b> Switch to Student Mode so the student can touch each word while reading.
+  </p>
+</section>
+</main>
+
+<script>
+let tokens = [];
+let mode = "teacher";
+const input = document.getElementById("input");
+const reading = document.getElementById("reading");
+const size = document.getElementById("size");
+
+function tokenize(text) {
+  // Preserve spaces/newlines while making word portions individually clickable.
+  const parts = text.match(/\S+|\s+/g) || [];
+  return parts.map((part, i) => ({
+    text: part,
+    isWord: /\S/.test(part),
+    teacher: false,
+    student: false,
+    index: i
+  }));
+}
+function render() {
+  reading.innerHTML = "";
+  reading.style.fontSize = size.value + "px";
+  let count = 0;
+  tokens.forEach(t => {
+    if (!t.isWord) {
+      reading.appendChild(document.createTextNode(t.text));
+      return;
+    }
+    count++;
+    const span = document.createElement("span");
+    span.className = "word" + (t.teacher ? " teacher" : "") + (t.student ? " student" : "");
+    span.textContent = t.text;
+    span.dataset.index = t.index;
+    span.addEventListener("click", () => {
+      if (mode === "teacher") {
+        t.teacher = !t.teacher;
+      } else {
+        tokens.forEach(x => x.student = false);
+        t.student = true;
+        document.getElementById("trackingStatus").textContent = "Tracking: " + t.text;
+      }
+      render();
+    });
+    reading.appendChild(span);
+  });
+  document.getElementById("wordCount").textContent = count + (count === 1 ? " word" : " words");
+}
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById("teacherMode").classList.toggle("active", mode === "teacher");
+  document.getElementById("studentMode").classList.toggle("active", mode === "student");
+  document.getElementById("modeLabel").textContent = mode === "teacher" ? "Teacher Mode" : "Student Mode";
+  document.getElementById("instructions").textContent =
+    mode === "teacher"
+    ? "Teacher Mode: tap individual words to highlight the words you want the student to focus on."
+    : "Student Mode: tap each word as it is read. The current word gets a clear tracking outline.";
+}
+document.getElementById("loadBtn").onclick = () => { tokens = tokenize(input.value); setMode("teacher"); render(); };
+document.getElementById("clearTextBtn").onclick = () => { input.value = ""; tokens = []; render(); };
+document.getElementById("teacherMode").onclick = () => setMode("teacher");
+document.getElementById("studentMode").onclick = () => setMode("student");
+document.getElementById("clearHighlights").onclick = () => { tokens.forEach(t => t.teacher = false); render(); };
+document.getElementById("clearTracking").onclick = () => {
+  tokens.forEach(t => t.student = false);
+  document.getElementById("trackingStatus").textContent = "No word selected";
+  render();
+};
+size.onchange = render;
+tokens = tokenize(input.value);
+render();
+</script>
+</body>
+</html>
