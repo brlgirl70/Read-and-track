@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Isaac's Read & Track</title>
+<title>Read & Track</title>
 <style>
 :root{--ink:#203047;--muted:#5c6d82;--blue:#315d86;--blue2:#eaf2f9;--line:#d5e0ea;--yellow:#ffe66b;--paper:#fff;--bg:#f3f6f9;--red:#a33}
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ main{margin:14px auto}
 <body>
 <header>
 <div>
-<h1>Isaac's Read & Track</h1>
+<h1>Read & Track</h1>
 <div class="sub">Touch each word to highlight · Adjustable print · Saved story library</div>
 </div>
 <nav>
@@ -171,14 +171,14 @@ main{margin:14px auto}
 <button class="primary" id="backLibrary">Back to Library</button>
 </div>
 </div>
-<p class="instructions">Touch or click a word to highlight it yellow. Touch it again to remove the highlight. Use A+ and A− to adjust print size. Isaac can also use Tab and Enter/Space if using a keyboard.</p>
+<p class="instructions">Touch or click a word to highlight it yellow. Touch it again to remove the highlight. Use A+ and A− to adjust print size.  can also use Tab and Enter/Space if using a keyboard.</p>
 </section>
 </main>
 
 <script>
 'use strict';
 
-const KEY='isaacReadTrackStoryLibraryV2';
+const KEY='ReadTrackStoryLibraryV2';
 let stories=[];
 let editingId=null;
 let currentId=null;
@@ -436,7 +436,7 @@ function updateCount(){
 function exportBackup(){
  const blob=new Blob([
   JSON.stringify({
-   app:'Isaac Read & Track',
+   app:' Read & Track',
    version:2,
    exported:new Date().toISOString(),
    stories
@@ -446,7 +446,7 @@ function exportBackup(){
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
  a.href=url;
- a.download='isaac-read-track-backup.json';
+ a.download='-read-track-backup.json';
  a.click();
  URL.revokeObjectURL(url);
 }
