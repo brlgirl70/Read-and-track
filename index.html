@@ -1,168 +1,566 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Read & Track</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isaac's Read & Track</title>
 <style>
-:root { --teacher:#fff3a6; --student:#d9ecff; --ink:#1f2937; --muted:#667085; }
-* { box-sizing:border-box; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f5f7fa; color:var(--ink); }
-header { background:white; padding:18px 20px 12px; border-bottom:1px solid #ddd; position:sticky; top:0; z-index:5; }
-h1 { margin:0; font-size:24px; } .sub { color:var(--muted); font-size:14px; margin-top:3px; }
-main { max-width:950px; margin:auto; padding:18px; }
-.panel { background:white; border:1px solid #ddd; border-radius:14px; padding:16px; margin-bottom:16px; }
-textarea { width:100%; min-height:145px; border:1px solid #bbb; border-radius:10px; padding:14px; font-size:18px; line-height:1.55; resize:vertical; }
-button, select { font:inherit; }
-button { border:1px solid #aaa; background:white; border-radius:9px; padding:9px 13px; cursor:pointer; }
-button.primary { background:#222; color:white; border-color:#222; }
-button.active { outline:3px solid #c7d9ff; }
-.controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-.reading { font-size:28px; line-height:1.8; padding:18px; border:1px solid #ddd; border-radius:12px; background:#fff; min-height:150px; }
-.word { display:inline-block; padding:0 3px; margin:1px; border-radius:5px; cursor:pointer; user-select:none; }
-.word.teacher { background:var(--teacher); }
-.word.student { outline:3px solid #222; background:var(--student); }
-.word.teacher.student { background:var(--teacher); outline:3px solid #222; }
-.status { color:var(--muted); margin:8px 0 0; font-size:14px; }
-.row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-.badge { padding:5px 9px; border-radius:999px; background:#eef1f5; font-size:13px; }
-.hidden { display:none; }
-.help { font-size:14px; color:#475467; line-height:1.5; }
-@media (max-width:600px) {
-  main { padding:10px; } .reading { font-size:25px; line-height:1.9; }
-  textarea { min-height:120px; }
+:root{--ink:#203047;--muted:#5c6d82;--blue:#315d86;--blue2:#eaf2f9;--line:#d5e0ea;--yellow:#ffe66b;--paper:#fff;--bg:#f3f6f9;--red:#a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:23px;margin:0;color:var(--blue)}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+nav,.row,.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tab,button,.file-label{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fff;color:var(--ink);font-size:14px;cursor:pointer}
+.tab.active,button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.danger{color:var(--red);border-color:#e6caca}
+button:focus-visible,.tab:focus-visible,.word:focus-visible,.file-label:focus-within{outline:3px solid #7aa7d4;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:22px auto;padding:0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 8px #1c35500a}
+.hidden{display:none!important}
+.between{justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field label{font-weight:700;font-size:14px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #bdcbd8;border-radius:8px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
+.field textarea{min-height:210px;resize:vertical;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}
+.story-card{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.story-card h3{margin:0;font-size:18px}
+.meta,.small{font-size:12px;color:var(--muted)}
+.story-card p{font-size:13px;color:#536276;line-height:1.4;max-height:60px;overflow:hidden;margin:0}
+.story-card .row{margin-top:auto}
+.reader-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.reader-title{font-size:23px;margin:0}
+.size-label{font-weight:bold;color:var(--muted);font-size:13px;min-width:58px;text-align:center}
+.reading-paper{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:clamp(18px,4vw,42px);min-height:340px;line-height:1.9;overflow-wrap:anywhere}
+.story-text{font-size:32px;line-height:1.9;letter-spacing:.015em}
+.story-text p{margin:0 0 1em}
+.word{display:inline;border-radius:5px;padding:1px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.word.marked{background:var(--yellow);box-shadow:0 0 0 1px #e7cb40}
+.word:hover{background:#fff2b8}
+.instructions{font-size:13px;color:var(--muted);margin:12px 0 0}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;grid-column:1/-1}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.notice{background:var(--blue2);border-radius:9px;padding:11px 13px;color:#31506e;font-size:13px;line-height:1.45}
+.file-label input{display:none}
+.student-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rule{height:1px;background:var(--line);margin:16px 0}
+@media(max-width:620px){
+header{padding:14px}
+main{margin:14px auto}
+.panel{padding:15px}
+.story-text{line-height:1.8}
+.reader-title{font-size:20px}
+.reading-paper{padding:16px}
 }
 </style>
 </head>
 <body>
 <header>
-  <h1>Read & Track</h1>
-  <div class="sub">Teacher-controlled word highlighting + student touch-to-track</div>
+<div>
+<h1>Isaac's Read & Track</h1>
+<div class="sub">Touch each word to highlight · Adjustable print · Saved story library</div>
+</div>
+<nav>
+<button class="tab active" id="libraryTab">Story Library</button>
+<button class="tab" id="addTab">+ Add a Story</button>
+</nav>
 </header>
 
 <main>
-<section class="panel">
-  <div class="row"><strong>1. Add a paragraph</strong><span class="badge" id="wordCount">0 words</span></div>
-  <textarea id="input" placeholder="Paste or type a short paragraph here...">The little dog was running in the yard. He was looking for his ball.</textarea>
-  <div class="controls">
-    <button class="primary" id="loadBtn">Load Paragraph</button>
-    <button id="clearTextBtn">Clear</button>
-    <label>Text size:
-      <select id="size">
-        <option value="22">22</option><option value="26">26</option>
-        <option value="30" selected>30</option><option value="34">34</option>
-        <option value="40">40</option><option value="48">48</option>
-      </select>
-    </label>
-  </div>
+<section id="libraryView" class="panel">
+<div class="row between">
+<div>
+<h2 style="margin:0 0 5px">Story Library</h2>
+<div class="small">Choose a story to open it for reading.</div>
+</div>
+<div class="row">
+<button id="exportBtn">Export backup</button>
+<label class="file-label">Import backup
+<input id="importFile" type="file" accept="application/json,.json">
+</label>
+<button class="primary" id="newStoryBtn">+ Add Story</button>
+</div>
+</div>
+
+<div class="field" style="max-width:360px">
+<label for="filterPattern">Filter by phonics pattern</label>
+<select id="filterPattern">
+<option value="all">All stories</option>
+<option>a_e</option>
+<option>i_e</option>
+<option>o_e</option>
+<option>u_e</option>
+<option>oa</option>
+<option>ea</option>
+<option>ai</option>
+<option>er</option>
+<option>ir</option>
+<option>ur</option>
+<option>or</option>
+<option>Review / Mixed</option>
+<option>Other</option>
+</select>
+</div>
+<div id="storyList" class="grid"></div>
+<p class="instructions">Stories are saved in this browser on this device. Use Export backup to keep a copy or move stories to another device. The student view does not include read-aloud audio.</p>
 </section>
 
-<section class="panel">
-  <div class="row">
-    <strong>2. Reading mode</strong>
-    <span class="badge" id="modeLabel">Teacher Mode</span>
-  </div>
-  <div class="controls">
-    <button class="active" id="teacherMode">Teacher Mode</button>
-    <button id="studentMode">Student Mode</button>
-    <button id="clearHighlights">Clear Teacher Highlights</button>
-    <button id="clearTracking">Clear Student Tracking</button>
-  </div>
-  <p class="help" id="instructions">
-    Teacher Mode: tap individual words to highlight the words you want the student to focus on.
-  </p>
+<section id="editorView" class="panel hidden">
+<div class="row between">
+<h2 id="editorHeading" style="margin:0">Add a Story</h2>
+<button id="cancelEdit">Back to Library</button>
+</div>
+<div class="field">
+<label for="storyTitle">Story title</label>
+<input id="storyTitle" maxlength="120" placeholder="Example: Jake's Homemade Cake">
+</div>
+<div class="field">
+<label for="storyPattern">Phonics pattern</label>
+<select id="storyPattern">
+<option value="a_e">a_e – long a</option>
+<option value="i_e">i_e – long i</option>
+<option value="o_e">o_e – long o</option>
+<option value="u_e">u_e – long u</option>
+<option value="oa">oa – long o</option>
+<option value="ea">ea – long e</option>
+<option value="ai">ai – long a</option>
+<option value="er">er – r-controlled</option>
+<option value="ir">ir – r-controlled</option>
+<option value="ur">ur – r-controlled</option>
+<option value="or">or – r-controlled</option>
+<option value="Review / Mixed">Review / Mixed</option>
+<option value="Other">Other</option>
+</select>
+</div>
+<div class="field">
+<label for="storyBody">Story text</label>
+<textarea id="storyBody" placeholder="Type or paste the story here. Separate paragraphs with a blank line."></textarea>
+<div class="small">Each word will become individually selectable in the student reading view. Blank lines create new paragraphs.</div>
+</div>
+<div class="row">
+<button class="primary" id="saveStory">Save Story</button>
+<button id="previewStory">Preview Reading View</button>
+<button id="clearEditor">Clear fields</button>
+</div>
 </section>
 
-<section class="panel">
-  <div class="row">
-    <strong>3. Read</strong>
-    <span class="badge" id="trackingStatus">No word selected</span>
-  </div>
-  <div id="reading" class="reading" aria-label="Reading passage"></div>
-  <p class="status">Teacher highlights stay in place. Student tracking is separate, so you can use both at the same time.</p>
-</section>
-
-<section class="panel">
-  <div class="row"><strong>Suggested routine</strong></div>
-  <p class="help">
-    <b>Cold Read:</b> Student reads without teacher highlights.
-    <br><b>Add Supports:</b> Switch to Teacher Mode and tap the small or difficult words.
-    <br><b>Read Again:</b> Switch to Student Mode so the student can touch each word while reading.
-  </p>
+<section id="readerView" class="panel hidden">
+<div class="reader-head">
+<div>
+<div class="small" id="readerPattern"></div>
+<h2 class="reader-title" id="readerTitle">Story</h2>
+</div>
+<div class="student-tools">
+<button id="smaller" aria-label="Decrease font size">A−</button>
+<span class="size-label" id="sizeValue">32 px</span>
+<button id="larger" aria-label="Increase font size">A+</button>
+<button id="resetMarks">Clear highlights</button>
+</div>
+</div>
+<div class="reading-paper">
+<div id="storyDisplay" class="story-text"></div>
+</div>
+<div class="row between" style="margin-top:14px">
+<div class="count" id="highlightCount" aria-live="polite">0 words highlighted</div>
+<div class="row">
+<button id="editCurrent">Edit Story</button>
+<button class="primary" id="backLibrary">Back to Library</button>
+</div>
+</div>
+<p class="instructions">Touch or click a word to highlight it yellow. Touch it again to remove the highlight. Use A+ and A− to adjust print size. Isaac can also use Tab and Enter/Space if using a keyboard.</p>
 </section>
 </main>
 
 <script>
-let tokens = [];
-let mode = "teacher";
-const input = document.getElementById("input");
-const reading = document.getElementById("reading");
-const size = document.getElementById("size");
+'use strict';
 
-function tokenize(text) {
-  // Preserve spaces/newlines while making word portions individually clickable.
-  const parts = text.match(/\S+|\s+/g) || [];
-  return parts.map((part, i) => ({
-    text: part,
-    isWord: /\S/.test(part),
-    teacher: false,
-    student: false,
-    index: i
-  }));
+const KEY='isaacReadTrackStoryLibraryV2';
+let stories=[];
+let editingId=null;
+let currentId=null;
+let fontSize=32;
+let marks=new Set();
+let previewMode=false;
+
+const $=id=>document.getElementById(id);
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  stories=saved?JSON.parse(saved):[];
+  if(!Array.isArray(stories))stories=[];
+ }catch(e){stories=[]}
+ renderLibrary();
 }
-function render() {
-  reading.innerHTML = "";
-  reading.style.fontSize = size.value + "px";
-  let count = 0;
-  tokens.forEach(t => {
-    if (!t.isWord) {
-      reading.appendChild(document.createTextNode(t.text));
-      return;
-    }
-    count++;
-    const span = document.createElement("span");
-    span.className = "word" + (t.teacher ? " teacher" : "") + (t.student ? " student" : "");
-    span.textContent = t.text;
-    span.dataset.index = t.index;
-    span.addEventListener("click", () => {
-      if (mode === "teacher") {
-        t.teacher = !t.teacher;
-      } else {
-        tokens.forEach(x => x.student = false);
-        t.student = true;
-        document.getElementById("trackingStatus").textContent = "Tracking: " + t.text;
-      }
-      render();
-    });
-    reading.appendChild(span);
+
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(stories));
+  renderLibrary();
+  return true;
+ }catch(e){
+  alert('The browser could not save the stories. Try exporting a backup or removing some very large stories.');
+  return false;
+ }
+}
+
+function uid(){
+ return 'story-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+}
+
+function show(view){
+ ['libraryView','editorView','readerView'].forEach(id=>
+  $(id).classList.toggle('hidden',id!==view)
+ );
+ $('libraryTab').classList.toggle('active',view==='libraryView');
+ $('addTab').classList.toggle('active',view==='editorView');
+}
+
+function renderLibrary(){
+ const filter=$('filterPattern').value;
+ const list=$('storyList');
+ list.innerHTML='';
+ const filtered=stories.filter(s=>filter==='all'||s.pattern===filter);
+
+ if(!filtered.length){
+  const empty=document.createElement('div');
+  empty.className='empty';
+  empty.textContent=stories.length
+   ?'No stories match this pattern.'
+   :'No saved stories yet. Choose “Add Story” to create one.';
+  list.append(empty);
+  return;
+ }
+
+ filtered.forEach(s=>{
+  const card=document.createElement('article');
+  card.className='story-card';
+
+  const h=document.createElement('h3');
+  h.textContent=s.title;
+
+  const meta=document.createElement('div');
+  meta.className='meta';
+  meta.textContent=(s.pattern||'Other')+' · '+new Date(s.updated||s.created||Date.now()).toLocaleDateString();
+
+  const p=document.createElement('p');
+  p.textContent=s.body;
+
+  const row=document.createElement('div');
+  row.className='row';
+
+  const open=document.createElement('button');
+  open.className='primary';
+  open.textContent='Open';
+  open.onclick=()=>openStory(s.id);
+
+  const edit=document.createElement('button');
+  edit.textContent='Edit';
+  edit.onclick=()=>editStory(s.id);
+
+  const del=document.createElement('button');
+  del.className='danger';
+  del.textContent='Delete';
+  del.onclick=()=>deleteStory(s.id);
+
+  row.append(open,edit,del);
+  card.append(h,meta,p,row);
+  list.append(card);
+ });
+}
+
+function startNew(){
+ editingId=null;
+ previewMode=false;
+ $('editorHeading').textContent='Add a Story';
+ $('storyTitle').value='';
+ $('storyPattern').value='a_e';
+ $('storyBody').value='';
+ show('editorView');
+ $('storyTitle').focus();
+}
+
+function editStory(id){
+ const s=stories.find(x=>x.id===id);
+ if(!s)return;
+ editingId=id;
+ previewMode=false;
+ $('editorHeading').textContent='Edit Story';
+ $('storyTitle').value=s.title;
+ $('storyPattern').value=s.pattern;
+ $('storyBody').value=s.body;
+ show('editorView');
+}
+
+function save(){
+ const title=$('storyTitle').value.trim();
+ const body=$('storyBody').value.trim();
+
+ if(!title||!body){
+  alert('Please enter both a story title and story text.');
+  return;
+ }
+
+ const now=new Date().toISOString();
+
+ if(editingId){
+  const s=stories.find(x=>x.id===editingId);
+  if(!s)return;
+  Object.assign(s,{
+   title,
+   body,
+   pattern:$('storyPattern').value,
+   updated:now
   });
-  document.getElementById("wordCount").textContent = count + (count === 1 ? " word" : " words");
+ }else{
+  stories.unshift({
+   id:uid(),
+   title,
+   body,
+   pattern:$('storyPattern').value,
+   created:now,
+   updated:now
+  });
+ }
+
+ if(persist())show('libraryView');
 }
-function setMode(newMode) {
-  mode = newMode;
-  document.getElementById("teacherMode").classList.toggle("active", mode === "teacher");
-  document.getElementById("studentMode").classList.toggle("active", mode === "student");
-  document.getElementById("modeLabel").textContent = mode === "teacher" ? "Teacher Mode" : "Student Mode";
-  document.getElementById("instructions").textContent =
-    mode === "teacher"
-    ? "Teacher Mode: tap individual words to highlight the words you want the student to focus on."
-    : "Student Mode: tap each word as it is read. The current word gets a clear tracking outline.";
+
+function deleteStory(id){
+ const s=stories.find(x=>x.id===id);
+ if(!s)return;
+
+ if(confirm('Delete “'+s.title+'”? This cannot be undone.')){
+  stories=stories.filter(x=>x.id!==id);
+  persist();
+ }
 }
-document.getElementById("loadBtn").onclick = () => { tokens = tokenize(input.value); setMode("teacher"); render(); };
-document.getElementById("clearTextBtn").onclick = () => { input.value = ""; tokens = []; render(); };
-document.getElementById("teacherMode").onclick = () => setMode("teacher");
-document.getElementById("studentMode").onclick = () => setMode("student");
-document.getElementById("clearHighlights").onclick = () => { tokens.forEach(t => t.teacher = false); render(); };
-document.getElementById("clearTracking").onclick = () => {
-  tokens.forEach(t => t.student = false);
-  document.getElementById("trackingStatus").textContent = "No word selected";
-  render();
+
+function openStory(id){
+ currentId=id;
+ previewMode=false;
+ marks=new Set();
+ fontSize=32;
+ renderReader();
+ show('readerView');
+}
+
+function renderReader(){
+ const s=previewMode
+  ?{
+    title:$('storyTitle').value.trim()||'Preview',
+    body:$('storyBody').value,
+    pattern:$('storyPattern').value
+   }
+  :stories.find(x=>x.id===currentId);
+
+ if(!s)return;
+
+ $('readerTitle').textContent=s.title;
+ $('readerPattern').textContent='Phonics pattern: '+s.pattern;
+ $('storyDisplay').style.fontSize=fontSize+'px';
+ $('sizeValue').textContent=fontSize+' px';
+
+ const root=$('storyDisplay');
+ root.innerHTML='';
+
+ const paragraphs=s.body.split(/\n\s*\n/);
+ let wordIndex=0;
+
+ paragraphs.forEach(para=>{
+  const p=document.createElement('p');
+  const tokens=para.match(/\S+|\s+/g)||[];
+
+  tokens.forEach(token=>{
+   if(/^\s+$/.test(token)){
+    p.append(document.createTextNode(token));
+    return;
+   }
+
+   const index=wordIndex++;
+   const span=document.createElement('span');
+   span.className='word';
+   span.textContent=token;
+   span.dataset.word=index;
+
+   if(marks.has(index))span.classList.add('marked');
+
+   span.tabIndex=0;
+   span.setAttribute('role','button');
+   span.setAttribute('aria-pressed',marks.has(index)?'true':'false');
+   span.setAttribute(
+    'aria-label',
+    'Highlight '+token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')
+   );
+
+   span.addEventListener('click',()=>toggleWord(index,span));
+
+   span.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){
+     e.preventDefault();
+     toggleWord(index,span);
+    }
+   });
+
+   p.append(span);
+  });
+
+  root.append(p);
+ });
+
+ updateCount();
+}
+
+function toggleWord(i,el){
+ if(marks.has(i)){
+  marks.delete(i);
+  el.classList.remove('marked');
+  el.setAttribute('aria-pressed','false');
+ }else{
+  marks.add(i);
+  el.classList.add('marked');
+  el.setAttribute('aria-pressed','true');
+ }
+ updateCount();
+}
+
+function updateCount(){
+ $('highlightCount').textContent=
+  marks.size+' word'+(marks.size===1?'':'s')+' highlighted';
+}
+
+function exportBackup(){
+ const blob=new Blob([
+  JSON.stringify({
+   app:'Isaac Read & Track',
+   version:2,
+   exported:new Date().toISOString(),
+   stories
+  },null,2)
+ ],{type:'application/json'});
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='isaac-read-track-backup.json';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importBackup(file){
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   const incoming=Array.isArray(data)?data:data.stories;
+
+   if(!Array.isArray(incoming))throw new Error('No story list found');
+
+   let added=0;
+
+   incoming.forEach(s=>{
+    if(s&&typeof s.title==='string'&&typeof s.body==='string'){
+     stories.unshift({
+      id:uid(),
+      title:s.title,
+      body:s.body,
+      pattern:s.pattern||'Other',
+      created:s.created||new Date().toISOString(),
+      updated:new Date().toISOString()
+     });
+     added++;
+    }
+   });
+
+   persist();
+   alert('Imported '+added+' stor'+(added===1?'y':'ies')+'.');
+  }catch(e){
+   alert('This backup file could not be read. Please choose a Read & Track JSON backup.');
+  }
+ };
+
+ reader.readAsText(file);
+}
+
+$('libraryTab').onclick=()=>show('libraryView');
+$('addTab').onclick=startNew;
+$('newStoryBtn').onclick=startNew;
+$('cancelEdit').onclick=()=>show('libraryView');
+$('saveStory').onclick=save;
+
+$('clearEditor').onclick=()=>{
+ if(confirm('Clear the title and story text?')){
+  $('storyTitle').value='';
+  $('storyBody').value='';
+ }
 };
-size.onchange = render;
-tokens = tokenize(input.value);
-render();
+
+$('previewStory').onclick=()=>{
+ if(!$('storyBody').value.trim()){
+  alert('Enter story text to preview.');
+  return;
+ }
+ previewMode=true;
+ currentId=null;
+ marks=new Set();
+ fontSize=32;
+ renderReader();
+ show('readerView');
+};
+
+$('filterPattern').onchange=renderLibrary;
+
+$('smaller').onclick=()=>{
+ fontSize=Math.max(18,fontSize-2);
+ $('storyDisplay').style.fontSize=fontSize+'px';
+ $('sizeValue').textContent=fontSize+' px';
+};
+
+$('larger').onclick=()=>{
+ fontSize=Math.min(60,fontSize+2);
+ $('storyDisplay').style.fontSize=fontSize+'px';
+ $('sizeValue').textContent=fontSize+' px';
+};
+
+$('resetMarks').onclick=()=>{
+ marks.clear();
+ $('storyDisplay').querySelectorAll('.word.marked').forEach(x=>{
+  x.classList.remove('marked');
+  x.setAttribute('aria-pressed','false');
+ });
+ updateCount();
+};
+
+$('backLibrary').onclick=()=>{
+ previewMode=false;
+ currentId=null;
+ show('libraryView');
+};
+
+$('editCurrent').onclick=()=>{
+ if(previewMode){
+  previewMode=false;
+  show('editorView');
+ }else if(currentId){
+  const id=currentId;
+  editStory(id);
+ }
+};
+
+$('exportBtn').onclick=exportBackup;
+
+$('importFile').onchange=e=>{
+ const file=e.target.files&&e.target.files[0];
+ if(file)importBackup(file);
+ e.target.value='';
+};
+
+load();
 </script>
 </body>
 </html>
