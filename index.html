@@ -37,7 +37,7 @@ main{max-width:1120px;margin:22px auto;padding:0 16px}.panel{background:#fff;bor
 </main>
 <script>
 'use strict';
-const KEY='isaacReadTrackStoryLibraryV2';let stories=[];let editingId=null;let currentId=null;let fontSize=32;let marks=new Set();let previewMode=false;
+const KEY='ReadTrackStoryLibraryV2';let stories=[];let editingId=null;let currentId=null;let fontSize=32;let marks=new Set();let previewMode=false;
 const $=id=>document.getElementById(id);
 function load(){try{const saved=localStorage.getItem(KEY);stories=saved?JSON.parse(saved):[];if(!Array.isArray(stories))stories=[]}catch(e){stories=[]}renderLibrary()}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(stories));renderLibrary();return true}catch(e){alert('The browser could not save the stories. Try exporting a backup or removing some very large stories.');return false}}
